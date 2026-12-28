@@ -3,7 +3,7 @@
 const URL_='https://wxdjjnqrzzbkpjzyipkh.supabase.co',PUB='sb_publishable_kmsRfdrwABmflrVTIYvBFA_3wj4Bu31';
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js',SRI='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p';
 const $=i=>document.getElementById(i),S=window.shelf,HOME=location.origin+location.pathname;
-let sb=null,user=null,busy=false,again=false,timer,leaving=false;
+let sb=null,user=null,busy=false,again=false,timer,leaving=false;window.eye={get on(){return!!user},async identify(image){const{data,error}=await sb.functions.invoke('identify-cover',{body:{image}});if(error)throw Object.assign(Error('cover'),{status:error.context?.status||0});return data}};
 document.head.insertAdjacentHTML('beforeend','<style>#hb{display:flex;flex-wrap:wrap;gap:8px}header #ab{background:none;color:#fff;border-color:#fff}#acct form{grid-template-columns:minmax(0,1fr)}#am{font-weight:600}#acct small{color:var(--dim);font-size:14px}#acct p{overflow-wrap:anywhere}</style>');
 $('spin').insertAdjacentHTML('beforebegin','<div id="hb"></div>');$('hb').append($('spin'));$('hb').insertAdjacentHTML('beforeend','<button id="ab">Sign in</button>');
 document.body.insertAdjacentHTML('beforeend',`<dialog id="acct" aria-labelledby="at"><h2 id="at">Sign in</h2>
