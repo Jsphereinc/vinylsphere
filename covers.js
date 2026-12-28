@@ -18,7 +18,7 @@ const up=new Promise(r=>box.onload=r);document.body.append(box);
 addEventListener('message',e=>{if(e.source!=box.contentWindow)return;const j=jobs[e.data?.n];if(j)j(e.data.d)});
 async function deezer(path){await up;const i=++n;return new Promise((ok,no)=>{const t=setTimeout(()=>jobs[i](),15000);jobs[i]=d=>{clearTimeout(t);delete jobs[i];!d||d.error&&d.error.code!=800?no(Error('deezer')):ok(d)};box.contentWindow.postMessage({n:i,u:'https://api.deezer.com/'+path},'*')})}
 
-const pro=()=>!!load(TK)||!!window.cloud?.discogs;
+const pro=()=>!!load(TK)||!!window.cloud?.discogs;window.finder={deezer:p=>deezer(p),discogs:(p,a)=>discogs(p,a),pro:()=>pro(),genre:g=>G[g]||g,artistName:l=>artistName(l),same:(a,b)=>norm(strip(a.title))==norm(strip(b.title))&&sameArtist(b.artist,a.artist),mine:(t,a)=>Object.entries(shelf.read()).find(([,r])=>norm(strip(r.title))==norm(strip(t))&&sameArtist(r.artist,a))};
 async function discogs(path,ask){if(ask&&!load(TK)&&window.cloud?.discogs)try{return await cloud.lookup(ask)}catch(e){throw Error(e.status==429?'Discogs is busy. Wait a minute and try again.':e.status==404?'Discogs has no release with that number.':e.status==503?'none':'Discogs is not answering right now.')}
  const tk=load(TK),u='https://api.discogs.com/'+path;let r;
  try{r=await fetch(u,tk?{headers:{Authorization:'Discogs token='+tk}}:{})}catch(e){if(!tk)throw e;r=await fetch(u+(u.includes('?')?'&':'?')+'token='+encodeURIComponent(tk))}
