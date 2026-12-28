@@ -1,0 +1,1 @@
+{"name":"VinylSphere","short_name":"VinylSphere","description":"Track the records you own and the ones you want.","start_url":"./","scope":"./","display":"standalone","background_color":"#0d4f4d","theme_color":"#0d4f4d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"maskable"}]}
