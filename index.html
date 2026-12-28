@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>VinylSphere</title>
+<meta name="description" content="VinylSphere tracks the vinyl records you own and the ones you want, with album covers.">
+<meta name="theme-color" content="#0d4f4d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c1c);--ink:light-dark(#0c2b2b,#eaf5f2);--dim:light-dark(#4b6665,#a3bdb9);--line:light-dark(#cfdedb,#23413f);--soft:light-dark(#ffe4e9,#17302f);--teal:#0d4f4d;--pink:#ffb5c5;--red:light-dark(#cf3216,#ff7a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.1;margin:0}
+p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+button,.btn{font:600 16px/1.2 Figtree,sans-serif;min-height:44px;padding:10px 18px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:#ff5638;border-color:#ff5638;color:#1c0803}
+:focus-visible{outline:3px solid #ff5638;outline-offset:2px}
+input,select,textarea{font:16px/1.3 Figtree,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:9px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--teal);color:#fff;overflow:hidden}
+header .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;min-height:300px;position:relative}
+header h1{font-size:clamp(22px,5vw,52px)}
+#sum{color:var(--pink);font-weight:600;margin:10px 0 18px}
+#now{margin-bottom:18px;min-height:3em;overflow-wrap:anywhere}
+#now b{display:block;font-size:20px;line-height:1.2}
+header button{border-color:var(--pink);background:var(--pink);color:#0c2b2b}
+#deck{position:relative;height:300px}
+#deck svg{position:absolute;left:0;top:-30px;width:420px;height:360px}
+#disc{transform-origin:180px 180px;animation:sp 5s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:600px){header .w{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+</style>
+<header><div class="w">
+<div><h1>VinylSphere</h1><p id="sum">Opening your shelf…</p><p id="now"></p><button id="spin">Pick a record</button></div>
+<div id="deck" aria-hidden="true"><svg viewBox="0 0 420 360"><rect x="0" y="0" width="420" height="360" rx="22" fill="#ffb5c5"/><rect x="0" y="346" width="420" height="14" fill="#e58fa3"/><circle cx="186" cy="188" r="158" fill="#d9899c"/><g id="disc"><circle cx="180" cy="180" r="156" fill="#141313"/><g fill="none" stroke="#343131" stroke-width="2"><circle cx="180" cy="180" r="142"/><circle cx="180" cy="180" r="126"/><circle cx="180" cy="180" r="110"/><circle cx="180" cy="180" r="94"/><circle cx="180" cy="180" r="78"/></g><path d="M180 180 90 60A150 150 0 0 1 132 38Z" fill="#fff" opacity=".12"/><path d="M180 180 270 300A150 150 0 0 1 228 322Z" fill="#fff" opacity=".12"/><circle id="lab" cx="180" cy="180" r="56" fill="#ff5638"/><path d="M180 140v18M150 200h60" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="180" r="6" fill="#ffb5c5"/></g><circle cx="370" cy="70" r="28" fill="#0d4f4d"/><path d="M370 70 362 226 288 262" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="m296 246-34 16 10 20 34-16z" fill="#0d4f4d"/></svg></div>
+</div></header>
+
+<style>
+#bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--line);padding-block:12px}
+#bar .w{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs button{border-color:transparent;padding-inline:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#add{margin-left:auto}
+#fil{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:600px){#fil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#q{grid-column:1/-1}.tabs button{padding-inline:11px}#bar{position:static}}
+</style>
+<div id="bar"><div class="w">
+<div class="row"><div class="row tabs" id="tabs"><button data-v="own">Shelf</button><button data-v="want">Wantlist</button><button data-v="stats">Stats</button></div><button class="go" id="add">Add record</button></div>
+<div id="fil"><input id="q" type="search" placeholder="Search album, artist, label, notes" aria-label="Search"><select id="g" aria-label="Genre"></select><select id="s" aria-label="Sort"><option value="top">Top picks first</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option><option value="new">Newest added</option><option value="value">Highest value</option></select></div>
+</div></div>
+
+<style>
+main{padding-block:24px 60px}
+#cp{background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:600;margin-bottom:12px}
+footer{color:var(--dim);font-size:14px;padding-bottom:40px}footer a{color:inherit}
+#note{color:var(--dim);margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.rec{display:flex;flex-direction:column;gap:3px}
+.rec .open{all:unset;cursor:pointer;display:block}
+.rec .open:focus-visible{outline:3px solid #ff5638;outline-offset:3px}
+.pic{display:block;position:relative;margin-bottom:8px}.pic svg{display:block;width:100%;height:auto}.pic img{position:absolute;left:0;top:0;width:86.96%;height:100%;object-fit:cover;border-radius:3px;color:transparent}
+.rec h3{font:700 16px/1.25 Figtree,sans-serif;overflow-wrap:anywhere}
+.rec p{color:var(--dim);font-size:14px;line-height:1.35}
+.rec .tag{color:var(--red);font-weight:600}
+.rec .mv{margin-top:auto;min-height:44px;font-size:14px;padding:6px 10px;width:100%}
+#empty{background:var(--soft);border-radius:20px;padding:clamp(24px,5vw,48px);display:grid;gap:14px;justify-items:start}
+#stats{display:grid;gap:36px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;background:var(--soft);border-radius:20px;padding:24px}
+.big b{display:block;font:700 clamp(24px,4vw,36px)/1.1 Unbounded,sans-serif}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center}
+.bars i{display:block;height:22px;border-radius:5px;background:#ff5638}
+</style>
+<main class="w"><p id="cp" hidden></p><p id="note" role="status"></p><div id="grid"></div><div id="empty" hidden></div>
+<section id="stats" hidden><div class="big" id="big"></div><div><h2>Genres across both lists</h2><div class="bars" id="gb"></div></div>
+<div><h2>Move your data</h2><p style="margin:10px 0 14px;max-width:65ch">Import a CSV with Artist and Title columns. A Discogs collection export works as is. Albums you already have are skipped.</p><div class="row"><label class="btn" for="file">Import CSV</label><input id="file" type="file" accept=".csv,text/csv" style="position:absolute;width:1px;height:1px;opacity:0;padding:0;min-height:0"><button id="exp" hidden>Export CSV</button></div></div></section></main><footer class="w">Records are saved on this device. Export a CSV from Stats to back them up. Album matches from <a href="https://musicbrainz.org">MusicBrainz</a>, covers from the <a href="https://coverartarchive.org">Cover Art Archive</a>. Artwork belongs to its owners.</footer>
+
+<style>
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 20px));max-height:92dvh;padding:22px;overflow:auto}
+dialog::backdrop{background:#031515b3}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+form label{display:grid;gap:4px;font-weight:600;font-size:14px;align-content:start}
+form .f{grid-column:1/-1}
+textarea{min-height:80px}
+#cov{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#cov img{width:112px;height:112px;object-fit:cover;border-radius:4px}#cov .btn,#cov button{font-size:15px}#cf{position:absolute;width:1px;height:1px;opacity:0;padding:0;min-height:0}#cf:focus-visible+*{outline:3px solid #ff5638}
+.err{color:var(--red);font-weight:600}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
+#toast button{border-color:var(--bg);color:var(--bg)}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Add record</h2><form id="form">
+<div class="f" id="cov" hidden><img id="ci" alt="Cover photo" hidden><input id="cf" type="file" accept="image/*"><label class="btn" for="cf" id="cl">Use my own photo</label><button type="button" id="cn" hidden>Wrong cover? Try another</button><button type="button" id="cx" hidden>Remove photo</button></div>
+<label class="f">Album<input id="title" required maxlength="200"></label>
+<label class="f">Artist<input id="artist" required maxlength="200"></label>
+<label>List<select id="status"><option value="own">On my shelf</option><option value="want">Wantlist</option></select></label>
+<label>Genre<input id="genre" list="gl" maxlength="40"><datalist id="gl"></datalist></label>
+<label>Label<input id="label" maxlength="100"></label>
+<label>Catalog number<input id="cat" maxlength="60"></label>
+<label>Pressing year<input id="year" inputmode="numeric" pattern="[0-9]{4}" title="Four digits, such as 1977"></label>
+<label>Format and color<input id="format" placeholder="2×LP, red" maxlength="80"></label>
+<label>Record condition<select id="media"></select></label>
+<label>Sleeve condition<select id="sleeve"></select></label>
+<label>Price paid ($)<input id="paid" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Value or max price ($)<input id="value" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label class="f">Notes<textarea id="notes" maxlength="2000" placeholder="Matrix number, where you bought it, skips"></textarea></label>
+<p class="f err" id="err" role="alert"></p>
+<div class="f row" id="find"></div>
+<div class="f row"><button class="go" type="submit">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del" style="margin-left:auto">Delete</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script src="store.js"></script><script src="covers.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),hot=window.claude?.hot;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const F=['title','artist','status','genre','label','cat','year','format','media','sleeve','paid','value','notes'];
+const GR=[['','Not graded'],['M','M – Mint'],['NM','NM – Near mint'],['VG+','VG+ – Very good plus'],['VG','VG – Very good'],['G+','G+ – Good plus'],['G','G – Good'],['F','F – Fair'],['P','P – Poor']];
+const GG=['Rock','Hip hop','Soul / R&B','Motown','Pop','Alternative','Blues','Jazz','Reggae','Soundtrack','Electronic','Country','Classical'];
+const PAL=[['#ff5638','#ffd9cf','#5c1407'],['#0d4f4d','#ffb5c5','#ffffff'],['#f7b500','#173f9c','#fff3c9'],['#173f9c','#ff8fab','#ffffff'],['#ffb5c5','#a3122f','#0c2b2b'],['#6b1f3f','#ffb35c','#ffe9d2'],['#121212','#ff5638','#ffffff'],['#9fd8cb','#0d4f4d','#ff5638']];
+let db=null,recs=[],view='want',edit=null,ready=false,pick=null,undo=null,assets=null,blob=null,cover='',tt,picked=false;
+try{view=localStorage.getItem('runout-view')||'';picked=!!view}catch{}
+if(!['own','want','stats'].includes(view))view='want';
+$('media').innerHTML=$('sleeve').innerHTML=GR.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('gl').innerHTML=GG.map(x=>`<option value="${esc(x)}">`).join('');
+
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const src=r=>okc(r.cover)&&photoURL(r.cover)||(covers.valid(r.mb)?covers.url(r.mb):'');
+const pic=r=>sleeve(r)+(src(r)?`<img src="${esc(src(r))}" alt="" loading="lazy" onerror="this.remove()">`:'');
+const okc=c=>typeof c=='string'&&/^[\w.-]+$/.test(c);
+function sleeve(r){
+ const h=hash(r.artist+r.title),[a,b,c]=PAL[h%PAL.length],k=(h>>>4)%6,o=(h>>>8)%40;let art='';
+ if(k==0)art=[70,52,34,16].map((n,i)=>`<circle cx="${60+o}" cy="78" r="${n}" fill="${i%2?a:b}"/>`).join('');
+ if(k==1)art=[0,1,2,3,4].map(i=>`<path d="M${-40+i*44+o/2} 160 ${20+i*44+o/2} 0h20L${-20+i*44+o/2} 160z" fill="${i%2?c:b}"/>`).join('');
+ if(k==2)art=`<path d="M0 110Q40 ${40+o} 80 100T160 80V160H0z" fill="${b}"/><circle cx="112" cy="42" r="22" fill="${c}"/>`;
+ if(k==3)art=[...Array(16)].map((_,i)=>`<circle cx="${20+i%4*40}" cy="${20+(i>>2)*40}" r="${6+(h>>>i)%13}" fill="${(h>>>i)&1?b:c}"/>`).join('');
+ if(k==4)art=[...Array(12)].map((_,i)=>`<path d="M80 84 70 -90 90 -90z" fill="${i%2?b:c}" transform="rotate(${i*30+o} 80 84)"/>`).join('')+`<circle cx="80" cy="84" r="24" fill="${a}"/>`;
+ if(k==5)art=`<rect x="${18+o/2}" y="18" width="52" height="124" fill="${b}"/><circle cx="104" cy="62" r="38" fill="${c}"/><rect x="74" y="104" width="68" height="16" fill="${b}"/>`;
+ const id='c'+h;
+ return `<svg viewBox="0 0 184 160" aria-hidden="true"><clipPath id="${id}"><rect width="160" height="160" rx="3"/></clipPath>${r.status=='own'?`<circle cx="106" cy="80" r="75" fill="#161414"/><circle cx="106" cy="80" r="64" fill="none" stroke="#454040"/>`:''}<g clip-path="url(#${id})"><rect width="160" height="160" fill="${a}"/>${art}<path d="M0 0h5v160H0z" fill="#000" opacity=".16"/></g><rect x=".5" y=".5" width="159" height="159" rx="3" fill="none" stroke="#000" stroke-opacity=".2"/></svg>`}
+
+const sum=(l,k)=>l.reduce((n,r)=>n+(+r[k]||0),0);
+const list=v=>recs.filter(r=>r.status==v);
+function draw(){
+ const own=list('own'),want=list('want');
+ if(ready)$('sum').textContent=`${own.length} on the shelf, ${want.length} wanted`;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v==view);
+ const st=view=='stats';$('fil').hidden=$('grid').hidden=st;$('stats').hidden=!st;$('empty').hidden=true;
+ const gs=[...new Set(recs.map(r=>r.genre).filter(Boolean))].sort(),was=$('g').value;
+ $('g').innerHTML='<option value="">All genres</option>'+gs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('g').value=gs.includes(was)?was:'';
+ if(!ready)return;
+ if(st){$('note').textContent='';
+  $('big').innerHTML=[[own.length,'records owned'],[want.length,'still wanted'],[money(sum(own,'paid')),'spent'],[money(sum(own,'value')),'value you entered']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  const c=gs.map(x=>[x,recs.filter(r=>r.genre==x).length]).sort((a,b)=>b[1]-a[1]),m=c[0]?.[1]||1;
+  $('gb').innerHTML=c.map(([x,n])=>`<div><span>${esc(x)}</span><i style="width:${n/m*100}%"></i><b>${n}</b></div>`).join('')||'<p>Add a record to see this fill in.</p>';return}
+ const q=$('q').value.trim().toLowerCase(),g=$('g').value,s=$('s').value,all=list(view);
+ const k=r=>r.artist.replace(/^(the|\*)\s*/i,'').toLowerCase(),rk=r=>r.tag=='Vinyl best-seller'?0:r.tag=='Your artist'?1:2;
+ const l=all.filter(r=>(!g||r.genre==g)&&(!q||[r.title,r.artist,r.label,r.cat,r.notes,r.year].join(' ').toLowerCase().includes(q)))
+ .sort((a,b)=>(s=='title'?a.title.localeCompare(b.title):s=='new'?(b.added||0)-(a.added||0):s=='value'?(+b.value||0)-(+a.value||0):s=='top'?rk(a)-rk(b):0)||k(a).localeCompare(k(b))||a.title.localeCompare(b.title));
+ $('note').textContent=all.length?(l.length==all.length?`${l.length} records`:`${l.length} of ${all.length} records`)+(l.length?'. Tap one for details.':'. Try a different search or genre.'):'';
+ $('grid').innerHTML=l.map(r=>`<article class="rec"><button class="open" data-o="${esc(r.id)}" aria-label="Open ${esc(r.title)} by ${esc(r.artist)}"><span class="pic">${pic(r)}</span><h3>${esc(r.title)}</h3><p>${esc(r.artist)}</p>${[r.year,r.format,r.media].some(Boolean)?`<p>${esc([r.year,r.format,r.media].filter(Boolean).join(', '))}</p>`:''}${r.status=='want'&&r.tag=='Vinyl best-seller'?'<p class="tag">Vinyl best-seller</p>':''}</button>${r.status=='want'?`<button class="mv" data-m="${esc(r.id)}">Got it</button>`:''}</article>`).join('');
+ if(!all.length){$('empty').hidden=false;$('empty').innerHTML=view=='own'?'<h2>Your shelf is empty</h2><p>Add the records you own, or tap “Got it” on your wantlist when you buy one.</p>':'<h2>Nothing on your wantlist</h2><p>Add the records you are hunting for.</p>'}
+}
+function toast(t,fn){clearTimeout(tt);undo=fn;$('toast').hidden=false;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!fn;tt=setTimeout(()=>$('toast').hidden=true,6000)}
+const clean=r=>{const {id,...d}=r;return d};
+let busy=false;const gone=new Set();
+const need=r=>!okc(r.cover)&&!r.mb&&!(r.mbx>Date.now()-7*864e5)&&!gone.has(r.id);
+async function fillCovers(){if(busy)return;busy=true;let bad=0;
+ for(let r;r=recs.find(need);){const left=recs.filter(need).length;$('cp').hidden=false;$('cp').textContent=`Finding album covers, ${left} to go`;
+  try{const f=await covers.find(r.title,r.artist),now=recs.find(x=>x.id==r.id);bad=0;if(!now||!same(now,r))continue;
+   if(f.id){now.mb=f.id;now.mbs=f.all}else now.mbx=Date.now();
+   await db.doc('records/'+now.id).set(clean(now),{quiet:true});
+   const c=[...document.querySelectorAll('[data-o]')].find(e=>e.dataset.o==now.id);if(c)c.querySelector('.pic').innerHTML=pic(now)
+  }catch{if(++bad>2){busy=false;$('cp').textContent='Covers will load when you are back online.';setTimeout(fillCovers,60000);return}await new Promise(k=>setTimeout(k,4000))}}
+ $('cp').hidden=true;busy=false}
+async function put(r){if(!db)throw Error('off');await db.doc('records/'+r.id).set(clean(r))}
+const fail=()=>toast('That did not save. Check your connection and try again.');
+
+function open(r,d){
+ edit=r?.id||null;$('dt').textContent=r?'Record details':'Add record';$('err').textContent='';$('del').hidden=!r;
+ const x=d||r||{status:view=='want'?'want':'own'};for(const f of F)$(f).value=x[f]??(f=='status'?'own':'');
+ blob=null;cover=okc(r?.cover)?r.cover:'';$('cf').value='';mb=r?.mb||'';mbs=(Array.isArray(r?.mbs)?r.mbs:[]).filter(covers.valid);showCover();
+ const q=r?encodeURIComponent(r.artist+' '+r.title):'';
+ $('find').innerHTML=r?`<a class="btn" target="_blank" rel="noopener" href="https://www.discogs.com/search/?type=release&format_exact=Vinyl&q=${q}">Pressings on Discogs</a><a class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw=${q}%20vinyl">Find on eBay</a>`:'';
+ $('dlg').showModal()}
+let ou='',mb='',mbs=[];
+$('cn').onclick=async()=>{const b=$('cn');b.disabled=true;const i=mbs.indexOf(mb);for(let n=1;n<mbs.length;n++){const id=mbs[(i+n)%mbs.length];if(await covers.loads(id)){mb=id;break}}b.disabled=false;showCover()};
+function showCover(){if(ou)URL.revokeObjectURL(ou);ou=blob?URL.createObjectURL(blob):'';const u=ou||(cover?photoURL(cover):'')||(covers.valid(mb)?covers.url(mb):'');$('ci').hidden=!u;$('cx').hidden=!(blob||cover);$('cn').hidden=!!(blob||cover)||mbs.length<2;if(u)$('ci').src=u;else $('ci').removeAttribute('src');$('cl').textContent='Use my own photo'}
+$('cx').onclick=()=>{blob=null;cover='';showCover()};
+$('cf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').textContent='';
+ try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const n=Math.min(im.naturalWidth,im.naturalHeight),z=Math.min(900,n),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,z,z);URL.revokeObjectURL(u);
+  blob=await new Promise(k=>c.toBlob(k,'image/jpeg',.85));showCover()}catch{$('err').textContent='That photo could not be opened. Try a JPEG or PNG.'}};
+const draft=()=>Object.fromEntries(F.map(f=>[f,$(f).value.trim()]));
+const same=(a,b)=>a.title.toLowerCase()==b.title.toLowerCase()&&a.artist.toLowerCase()==b.artist.toLowerCase();
+
+$('form').onsubmit=async e=>{e.preventDefault();const d=draft(),old=recs.find(r=>r.id==edit);
+ for(const f of['paid','value'])d[f]=d[f]===''?null:+d[f];
+ if(!d.title||!d.artist){$('err').textContent='Enter an album and an artist.';return}
+ const r={...(old||{id:crypto.randomUUID(),added:Date.now()}),...d};
+ const b=e.submitter;if(b)b.disabled=true;
+ const was=old?.cover;
+ try{if(blob){const a=await assets.upload(blob);cover=a.id;blob=null}r.cover=cover;if(old&&!same(old,r)){delete r.mb;delete r.mbs;delete r.mbx}else if(mb)r.mb=mb;await put(r);if(okc(was)&&was!=cover)assets?.delete(was).catch(()=>{});$('dlg').close();toast(old?'Saved':`Added ${r.title}`)}catch{$('err').textContent='That did not save. Check your connection and try again.'}
+ if(b)b.disabled=false};
+$('cancel').onclick=()=>$('dlg').close();
+$('del').onclick=async()=>{const r=recs.find(x=>x.id==edit);if(!r)return;try{await db.doc('records/'+r.id).delete();$('dlg').close();toast(`Deleted ${r.title}`,()=>put(r))}catch{$('err').textContent='That did not delete. Try again.'}};
+$('add').onclick=()=>open();
+$('toast').lastChild.onclick=async()=>{const f=undo;$('toast').hidden=true;try{await f?.()}catch{fail()}};
+$('grid').onclick=async e=>{const o=e.target.closest('[data-o]'),m=e.target.closest('[data-m]');
+ if(o)open(recs.find(r=>r.id==o.dataset.o));
+ if(m){const r=recs.find(x=>x.id==m.dataset.m);m.disabled=true;try{await put({...r,status:'own',got:Date.now()});toast(`${r.title} is on your shelf`,()=>put(r))}catch{m.disabled=false;fail()}}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;picked=true;try{localStorage.setItem('runout-view',view)}catch{}draw()};
+for(const i of['q','g','s'])$(i).addEventListener('input',draw);
+function choose(){const l=list('own').length?list('own'):recs;if(!l.length){$('now').textContent=ready?'Add a record and it can go on the deck.':'';return}
+ let r;do r=l[Math.random()*l.length|0];while(l.length>1&&r.id==pick);pick=r.id;
+ $('now').innerHTML=`<b>${esc(r.title)}</b>${esc(r.artist)}${r.status=='want'?', from your wantlist':''}`;$('lab').setAttribute('fill',PAL[hash(r.artist+r.title)%PAL.length][0])}
+$('spin').onclick=choose;
+
+function parse(t){const R=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){r.push(c);c=''}else if(x=='\n'){r.push(c);R.push(r);r=[];c=''}else if(x!='\r')c+=x}if(c||r.length){r.push(c);R.push(r)}return R}
+const grade=s=>{const m=/\((NM|M|VG\+|VG|G\+|G|F|P)/.exec(s||'');return m?m[1]:GR.some(g=>g[0]==s)?s:''};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const [h,...rows]=parse(await f.text()),H=(h||[]).map(x=>x.trim().toLowerCase()),at=(r,...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0&&r[i])return r[i].trim()}return''};
+ if(!H.includes('artist')||!(H.includes('title')||H.includes('album'))){toast('That file needs Artist and Title columns.');return}
+ const nu=[];for(const r of rows){const y=at(r,'released','year'),n={id:crypto.randomUUID(),added:Date.now(),title:at(r,'title','album').slice(0,200),artist:at(r,'artist').slice(0,200),status:/want/i.test(at(r,'list'))?'want':'own',genre:at(r,'genre'),tag:at(r,'tag'),label:at(r,'label'),cat:at(r,'catalog#','catalog number'),year:/^\d{4}/.test(y)?y.slice(0,4):'',format:at(r,'format'),media:grade(at(r,'collection media condition','media condition')),sleeve:grade(at(r,'collection sleeve condition','sleeve condition')),paid:+at(r,'price paid').replace(/[$,]/g,'')||null,value:+at(r,'value').replace(/[$,]/g,'')||null,notes:at(r,'collection notes','notes')};
+  if(n.title&&n.artist&&!recs.some(x=>same(x,n))&&!nu.some(x=>same(x,n)))nu.push(n)}
+ let k=0;try{for(const n of nu){await put(n);k++;if(k%10==0)toast(`Importing ${k} of ${nu.length}`)}toast(`Imported ${k} records, skipped ${rows.filter(r=>r.some(Boolean)).length-k}`)}catch{toast(`Stopped after ${k} of ${nu.length}. Import the file again to finish.`)}};
+
+function start(d){d=d||{};if(d.view){view=d.view;picked=true}if(d.q)$('q').value=d.q;draw();if(d.open)open(d.edit?{id:d.edit,...d.draft}:null,d.draft);
+ window.claude?.use?.('downloads').then(dl=>{if(!dl)return;$('exp').hidden=false;$('exp').onclick=async()=>{
+  const C=[['Artist','artist'],['Title','title'],['List','status'],['Genre','genre'],['Label','label'],['Catalog number','cat'],['Year','year'],['Format','format'],['Media condition','media'],['Sleeve condition','sleeve'],['Price paid','paid'],['Value','value'],['Notes','notes']];
+  const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  try{await dl.save({filename:'vinylsphere-records.csv',data:[C.map(c=>c[0]),...recs.map(r=>C.map(c=>r[c[1]]))].map(r=>r.map(cell).join(',')).join('\r\n')})}catch{toast('The export was not saved.')}}});
+ window.claude?.use?.('assets').then(a=>{assets=a;$('cov').hidden=!a});
+ const off=()=>{if(!ready)$('sum').textContent='Your shelf could not load. Reload the page to try again.'};
+ const tm=setTimeout(off,10000);
+ if(!window.claude?.use){off();return}
+ window.claude.use('db').then(x=>{db=x;if(!db){off();return}
+  db.collection('records').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(tm);
+   recs=s.docs.map(o=>({title:'',artist:'',status:'want',...o.data(),id:o.id})).map(r=>({...r,title:String(r.title),artist:String(r.artist)}));
+   const first=!ready;ready=true;if(first&&!picked)view=list('own').length?'own':'want';draw();fillCovers();if(first||!recs.some(r=>r.id==pick))choose()},off)}).catch(off)}
+hot?.snapshot?.(()=>({view,q:$('q').value,open:$('dlg').open,edit,draft:$('dlg').open?draft():null}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
