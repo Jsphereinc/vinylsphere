@@ -30,7 +30,7 @@ const photo=u=>/^https:\/\/i\.ebayimg\.com\//.test(u)?u:'',page=u=>/^https:\/\/w
 let all=false;
 function links(){const ok=!!set.zip;for(const i of['dn','dv'])$(i).hidden=!ok;if(!ok){$('dh').hidden=true;return}
  const q=encodeURIComponent('vinyl records'),mx=set.max;
- $('dl').innerHTML=[['eBay pickup',ebay('')],['Facebook Marketplace',`https://www.facebook.com/marketplace/search/?query=${q}&sortBy=creation_time_descend${mx?`&maxPrice=${mx}`:''}`],['Craigslist',`https://www.craigslist.org/search/sss?query=${q}&postal=${set.zip}&search_distance=${set.radius}&sort=date${mx?`&max_price=${mx}`:''}`],['Record stores',`https://www.google.com/maps/search/${encodeURIComponent('record stores near '+set.zip)}`]].map(([n,u])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`).join('');
+ $('dl').innerHTML=[['eBay pickup',ebay('vinyl')],['Facebook Marketplace',`https://www.facebook.com/marketplace/search/?query=${q}&sortBy=creation_time_descend${mx?`&maxPrice=${mx}`:''}`],['Craigslist',`https://www.craigslist.org/search/sss?query=${q}&postal=${set.zip}&search_distance=${set.radius}&sort=date${mx?`&max_price=${mx}`:''}`],['Record stores',`https://www.google.com/maps/search/${encodeURIComponent('record stores near '+set.zip)}`]].map(([n,u])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`).join('');
  const w=wants().map(x=>x.r).sort((a,b)=>a.artist.localeCompare(b.artist)||a.title.localeCompare(b.title));
  $('dh').hidden=!w.length;$('dy').hidden=all||w.length<=6;$('dy').textContent=`Show all ${w.length}`;
  $('dw').innerHTML=(all?w:w.slice(0,6)).map(r=>`<a target="_blank" rel="noopener" href="${esc(ebay(r.artist+' '+r.title))}"><span>${esc(r.title)} <i>${esc(r.artist)}</i></span><em>Search</em></a>`).join('')}
