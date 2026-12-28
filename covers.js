@@ -20,7 +20,7 @@ async function deezer(path){await up;const i=++n;return new Promise((ok,no)=>{co
 
 async function discogs(path){const tk=load(TK),u='https://api.discogs.com/'+path;let r;
  try{r=await fetch(u,tk?{headers:{Authorization:'Discogs token='+tk}}:{})}catch(e){if(!tk)throw e;r=await fetch(u+(u.includes('?')?'&':'?')+'token='+encodeURIComponent(tk))}
- if(r.status==401)throw Error('Discogs did not accept your token. Check it in Stats.');
+ if(r.status==401)throw Error(tk?'Discogs did not accept your token. Check it in Stats.':'Connect Discogs in Stats to look up release numbers.');
  if(r.status==429)throw Error('Discogs allows 60 lookups a minute. Wait a moment and try again.');
  if(r.status==404)throw Error('Discogs has no release with that number.');
  if(!r.ok)throw Error('Discogs is not answering right now.');return r.json()}
