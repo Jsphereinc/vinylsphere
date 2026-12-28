@@ -4,7 +4,7 @@
 <meta name="description" content="VinylSphere tracks the vinyl records you own and the ones you want, with album covers.">
 <meta name="theme-color" content="#0d4f4d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
-<meta name="viewport" content="width=device-width,initial-scale=1"><script defer src="sync.js"></script><script defer src="scan.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><script defer src="sync.js"></script><script defer src="scan.js"></script><script defer src="deals.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Unbounded:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c1c);--ink:light-dark(#0c2b2b,#eaf5f2);--dim:light-dark(#4b6665,#a3bdb9);--line:light-dark(#cfdedb,#23413f);--soft:light-dark(#ffe4e9,#17302f);--teal:#0d4f4d;--pink:#ffb5c5;--red:light-dark(#cf3216,#ff7a5e)}
@@ -52,7 +52,7 @@ header button{border-color:var(--pink);background:var(--pink);color:#0c2b2b}
 @media(max-width:600px){#fil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#q{grid-column:1/-1}.tabs button{padding-inline:11px}#bar{position:static}}
 </style>
 <div id="bar"><div class="w">
-<div class="row"><div class="row tabs" id="tabs"><button data-v="own">Shelf</button><button data-v="want">Wantlist</button><button data-v="stats">Stats</button></div><button class="go" id="add">Add record</button></div>
+<div class="row"><div class="row tabs" id="tabs"><button data-v="own">Shelf</button><button data-v="want">Wantlist</button><button data-v="deals">Deals</button><button data-v="stats">Stats</button></div><button class="go" id="add">Add record</button></div>
 <div id="fil"><input id="q" type="search" placeholder="Search album, artist, label, notes" aria-label="Search"><select id="g" aria-label="Genre"></select><select id="s" aria-label="Sort"><option value="top">Top picks first</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option><option value="new">Newest added</option><option value="value">Highest value</option></select></div>
 </div></div>
 
@@ -79,7 +79,7 @@ footer{color:var(--dim);font-size:14px;padding-bottom:40px}footer a{color:inheri
 .bars i{display:block;height:22px;border-radius:5px;background:#ff5638}
 </style>
 <main class="w"><p id="cp" hidden></p><p id="note" role="status"></p><div id="grid"></div><div id="empty" hidden></div>
-<section id="stats" hidden><div class="big" id="big"></div><div><h2>Genres across both lists</h2><div class="bars" id="gb"></div></div>
+<section id="deals" hidden></section><section id="stats" hidden><div class="big" id="big"></div><div><h2>Genres across both lists</h2><div class="bars" id="gb"></div></div>
 <div><h2>Move your data</h2><p style="margin:10px 0 14px;max-width:65ch">Import a CSV with Artist and Title columns. A Discogs collection export works as is. Albums you already have are skipped.</p><div class="row"><label class="btn" for="file">Import CSV</label><input id="file" type="file" accept=".csv,text/csv" style="position:absolute;width:1px;height:1px;opacity:0;padding:0;min-height:0"><button id="exp" hidden>Export CSV</button></div></div></section></main><footer class="w">Records are saved on this device. Export a CSV from Stats to back them up. Album matches from <a href="https://musicbrainz.org">MusicBrainz</a>, covers from the <a href="https://coverartarchive.org">Cover Art Archive</a>. Artwork belongs to its owners.</footer>
 
 <style>
@@ -127,7 +127,7 @@ const GG=['Rock','Hip hop','Soul / R&B','Motown','Pop','Alternative','Blues','Ja
 const PAL=[['#ff5638','#ffd9cf','#5c1407'],['#0d4f4d','#ffb5c5','#ffffff'],['#f7b500','#173f9c','#fff3c9'],['#173f9c','#ff8fab','#ffffff'],['#ffb5c5','#a3122f','#0c2b2b'],['#6b1f3f','#ffb35c','#ffe9d2'],['#121212','#ff5638','#ffffff'],['#9fd8cb','#0d4f4d','#ff5638']];
 let db=null,recs=[],view='want',edit=null,ready=false,pick=null,undo=null,assets=null,blob=null,cover='',tt,picked=false;
 try{view=localStorage.getItem('runout-view')||'';picked=!!view}catch{}
-if(!['own','want','stats'].includes(view))view='want';
+if(!['own','want','deals','stats'].includes(view))view='want';
 $('media').innerHTML=$('sleeve').innerHTML=GR.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('gl').innerHTML=GG.map(x=>`<option value="${esc(x)}">`).join('');
 
@@ -152,10 +152,10 @@ function draw(){
  const own=list('own'),want=list('want');
  if(ready)$('sum').textContent=`${own.length} on the shelf, ${want.length} wanted`;
  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v==view);
- const st=view=='stats';$('fil').hidden=$('grid').hidden=st;$('stats').hidden=!st;$('empty').hidden=true;
+ const st=view=='stats',de=view=='deals';$('fil').hidden=$('grid').hidden=st||de;$('deals').hidden=!de;window.nearby?.show(de);if(de)$('note').textContent='';$('stats').hidden=!st;$('empty').hidden=true;
  const gs=[...new Set(recs.map(r=>r.genre).filter(Boolean))].sort(),was=$('g').value;
  $('g').innerHTML='<option value="">All genres</option>'+gs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('g').value=gs.includes(was)?was:'';
- if(!ready)return;
+ if(!ready||de)return;
  if(st){$('note').textContent='';
   $('big').innerHTML=[[own.length,'records owned'],[want.length,'still wanted'],[money(sum(own,'paid')),'spent'],[money(sum(own,'value')),'value you entered']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const c=gs.map(x=>[x,recs.filter(r=>r.genre==x).length]).sort((a,b)=>b[1]-a[1]),m=c[0]?.[1]||1;
